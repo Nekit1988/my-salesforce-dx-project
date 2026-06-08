@@ -1,0 +1,41 @@
+name: PR Metadata Validation
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'force-app/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      # Step 1: Checkout the pull request source branch
+      - name: 'Checkout source code'
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js environment
+      - name: 'Setup Node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Step 3: Install Salesforce CLI globally using npm
+      - name: 'Install Salesforce CLI'
+        run: npm install -g @salesforce/cli
+
+      # Step 4: Populate authentication URL into a local file securely
+      - name: 'Populate Auth File'
+        run: echo "${{ secrets.SFDX_AUTH_URL }}" > ./sfdx_auth.txt
+
+      # Step 5: Authenticate to the target org using the secret file
+      - name: 'Authenticate Target Org'
+        run: sf org login sfdx-url --sfdx-url-file ./sfdx_auth.txt --set-default
+
+      # Step 6: Clean up the temporary token text file
+      - name: 'Delete Local Auth File Artifact'
+        run: rm ./sfdx_auth.txt
+
+      # Step 7: Run dry-run validation with standard local unit tests
+      - name: 'Validate Metadata Deployment'
+        run: sf project deploy validate --source-dir force-app --test-level RunLocalTests --wait 30

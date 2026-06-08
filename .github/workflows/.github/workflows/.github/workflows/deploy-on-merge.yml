@@ -1,0 +1,35 @@
+name: Deploy to Main on Merge
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'force-app/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Checkout source code'
+        uses: actions/checkout@v4
+
+      - name: 'Setup Node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 'Install Salesforce CLI'
+        run: npm install -g @salesforce/cli
+
+      - name: 'Populate Auth File'
+        run: echo "${{ secrets.SFDX_AUTH_URL }}" > ./sfdx_auth.txt
+
+      - name: 'Authenticate Target Org'
+        run: sf org login sfdx-url --sfdx-url-file ./sfdx_auth.txt --set-default
+
+      - name: 'Delete Local Auth File Artifact'
+        run: rm ./sfdx_auth.txt
+
+      # Step 7: Kickoff full production execution deployment
+      - name: 'Deploy Metadata Changes'
+        run: sf project deploy start --source-dir force-app --wait 30
