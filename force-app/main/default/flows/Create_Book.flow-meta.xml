@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Creates a Book record from title, author, ISBN and subject. Exposed as an Agentforce action.</description>
+    <environments>Default</environments>
+    <interviewLabel>Create Book {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Create Book</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Insert the new book.</description>
+        <name>Insert_Book</name>
+        <label>Insert Book</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignRecordIdToReference>createdBookId</assignRecordIdToReference>
+        <inputAssignments>
+            <field>Author__c</field>
+            <value>
+                <elementReference>author</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ISBN__c</field>
+            <value>
+                <elementReference>isbn</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Name</field>
+            <value>
+                <elementReference>title</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject__c</field>
+            <value>
+                <elementReference>subject</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Book__c</object>
+    </recordCreates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Insert_Book</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>Title of the book to create.</description>
+        <name>title</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Author of the book.</description>
+        <name>author</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>ISBN of the book, up to 13 characters.</description>
+        <name>isbn</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Subject or genre of the book.</description>
+        <name>subject</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Record Id of the created book.</description>
+        <name>createdBookId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
