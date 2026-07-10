@@ -4,6 +4,14 @@
 
 package.xml
 
+# Agentforce agent metadata — built in Agent Builder and lives in the org already.
+# Kept in git for source-controlled reference, but excluded from CI deploy/validate:
+# Bot/GenAiPlannerBundle metadata is unreliable to deploy through the pipeline and
+# would fail the RunLocalTests validation gate. Deploy agents via Agent Builder, not CI.
+force-app/main/default/bots/
+force-app/main/default/genAiPlannerBundles/
+force-app/main/default/genAiFunctions/
+
 # LWC configuration files
 **/jsconfig.json
 **/.eslintrc.json
