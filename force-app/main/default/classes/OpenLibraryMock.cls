@@ -18,9 +18,17 @@ public class OpenLibraryMock implements HttpCalloutMock {
 
     public static String sampleBody() {
         return '{"numFound":3,"docs":[' +
-            '{"title":"Dune","author_name":["Frank Herbert"],"isbn":["9780441172719","0441172717"]},' +
+            '{"title":"Dune","author_name":["Frank Herbert"],"isbn":["0441172717","9780441172719"]},' +
             '{"title":"Neuromancer","author_name":["William Gibson"],"isbn":["9780441569595"]},' +
             '{"title":"No ISBN Book","author_name":["Anon"]}' +
+            ']}';
+    }
+
+    public static String malformedBody() {
+        return '{"numFound":3,"docs":[' +
+            'null,' +
+            '{"title":"Snow Crash","author_name":["Neal Stephenson"],"isbn":"9780316769488"},' +
+            '{"title":"Neuromancer","author_name":["William Gibson"],"isbn":["9780441569595"]}' +
             ']}';
     }
 }

@@ -16,6 +16,25 @@ private class OpenLibraryServiceTest {
     }
 
     @IsTest
+    static void handlesMalformedDocsGracefully() {
+        Test.setMock(HttpCalloutMock.class, new OpenLibraryMock(200, OpenLibraryMock.malformedBody()));
+
+        Test.startTest();
+        List<OpenLibraryService.BookDTO> books = OpenLibraryService.searchBySubject('science_fiction', 50, 0);
+        Test.stopTest();
+
+        Assert.areEqual(2, books.size(), 'null doc must be skipped without throwing');
+        Assert.areEqual('Snow Crash', books[0].title);
+        Assert.areEqual(
+            '9780316769488',
+            books[0].isbn,
+            'scalar isbn string must be normalized and accepted'
+        );
+        Assert.areEqual('Neuromancer', books[1].title);
+        Assert.areEqual('9780441569595', books[1].isbn);
+    }
+
+    @IsTest
     static void throwsOnNon200() {
         Test.setMock(HttpCalloutMock.class, new OpenLibraryMock(500, 'oops'));
 

@@ -24,7 +24,6 @@ public with sharing class OpenLibraryService {
         return parse(res.getBody(), subject);
     }
 
-    @TestVisible
     private static List<BookDTO> parse(String jsonBody, String subject) {
         List<BookDTO> books = new List<BookDTO>();
         Map<String, Object> root = (Map<String, Object>) JSON.deserializeUntyped(jsonBody);
@@ -33,9 +32,12 @@ public with sharing class OpenLibraryService {
             return books;
         }
         for (Object docObj : docs) {
+            if (!(docObj instanceof Map<String, Object>)) {
+                continue; // malformed doc entry: skip
+            }
             Map<String, Object> doc = (Map<String, Object>) docObj;
             String title = (String) doc.get('title');
-            String isbn = pickIsbn((List<Object>) doc.get('isbn'));
+            String isbn = pickIsbn(asList(doc.get('isbn')));
             if (String.isBlank(title) || isbn == null) {
                 continue; // no ISBN means no upsert key: skip
             }
@@ -43,13 +45,30 @@ public with sharing class OpenLibraryService {
             book.title = title.abbreviate(80);
             book.isbn = isbn;
             book.subject = subject.abbreviate(255);
-            List<Object> authors = (List<Object>) doc.get('author_name');
+            List<Object> authors = asList(doc.get('author_name'));
             book.author = (authors == null || authors.isEmpty())
                 ? null
                 : ((String) authors[0]).abbreviate(255);
             books.add(book);
         }
         return books;
+    }
+
+    /**
+     * Open Library sometimes returns a single scalar value instead of an array
+     * for fields like isbn/author_name. Normalize both shapes to a List<Object>.
+     */
+    private static List<Object> asList(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof List<Object>) {
+            return (List<Object>) value;
+        }
+        if (value instanceof String) {
+            return new List<Object>{ value };
+        }
+        return null;
     }
 
     private static String pickIsbn(List<Object> isbns) {
