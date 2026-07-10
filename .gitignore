@@ -50,3 +50,21 @@ $RECYCLE.BIN/
 *.key
 jwt.key
 server.key
+clean_token.txt
+
+# Claude Code / MCP local config and session scratch
+.claude/
+.mcp.json
+.playwright-mcp/
+.superpowers/
+action-menu.png
+*.playwright-mcp.md
+
+# Playwright test output
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/e2e/.auth/
+/e2e/screenshots/
