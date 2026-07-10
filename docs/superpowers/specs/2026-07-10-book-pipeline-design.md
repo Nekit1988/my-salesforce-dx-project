@@ -14,13 +14,23 @@ Einstein and Agentforce Agents are confirmed enabled in Setup.
 ## Current state (audited 2026-07-10)
 
 Done: private GitHub repo (`Nekit1988/my-salesforce-dx-project`), DX project, `devorg`
-authenticated, both workflows exist (`pr-validation.yml` validates PRs with
-`RunLocalTests`; `deploy-on-merge.yml` deploys on push to `main`).
+authenticated. Both workflows exist (`pr-validation.yml` validates PRs with
+`RunLocalTests`; `deploy-on-merge.yml` deploys on push to `main`) — but **only on the
+unmerged `feature/test-pipeline` branch**. On `main` the workflow files sit at a broken
+nested path (`.github/workflows/.github/workflows/…`) that GitHub Actions cannot see,
+and `main` contains no `force-app` metadata at all. All prior work (DemoController +
+test, PipelineTest__c, workflow path fix) lives on `feature/test-pipeline`.
+
+Consequence: the work branch `feature/book-pipeline` is based on
+`feature/test-pipeline`, not `main`. The final PR to `main` therefore also delivers the
+workflow-path fix and the baseline metadata. Stale artifacts that would break a deploy
+to a fresh org (`Pipeline_Test__c` field without an object definition,
+`force-app/test.txt`) were removed on the work branch.
 
 Not done: `Book__c`, Named Credential, Open Library callout, Batch Apex import,
 Agentforce agent/action, end-to-end pipeline proof. The `SFDX_AUTH_URL` GitHub secret
 likely points at a dead scratch org (wise-bear, DomainNotFoundError) and must be
-regenerated. Branch protection state unknown until `gh` is authenticated.
+regenerated. Branch protection on `main` is not configured (verified via `gh`).
 
 ## Phase 1 — CI/CD repair
 
@@ -44,8 +54,11 @@ unrelated uncommitted files; they stay untouched and uncommitted).
 
 ## Phase 3 — Open Library integration + batch import
 
-- **Named Credential + External Credential** (anonymous auth — Open Library needs no
-  key) pointing at `https://openlibrary.org`.
+- **Named Credential** (legacy single-file format: `protocol=NoAuthentication`,
+  `principalType=Anonymous`) pointing at `https://openlibrary.org`. Chosen over the
+  newer External Credential model because Open Library needs no auth at all — the
+  modern model would add an external credential, a principal, and permission-set
+  wiring for zero benefit.
 - **`OpenLibraryService`** — Apex callout to `search.json` with
   `fields=title,author_name,isbn,subject` (chosen over `/subjects/` because it returns
   ISBNs, needed for the upsert key). Returns typed DTOs.
