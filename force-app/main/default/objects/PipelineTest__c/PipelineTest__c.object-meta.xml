@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject>
+    <pluralLabel>git add force-app/</pluralLabel>
+    <fullName>PipelineTest__c</fullName>
+    <description>Test object for CI CD pipeline verification</description>
+    <nameField>
+        <label>Pipeline Test Name</label>
+        <type>Text</type>
+    </nameField>
+    <enableBulkApi>true</enableBulkApi>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <enableHistory>true</enableHistory>
+    <enableActivities>true</enableActivities>
+    <enableSearch>true</enableSearch>
+    <enableFeeds>true</enableFeeds>
+    <enableReports>true</enableReports>
+    <sharingModel>ReadWrite</sharingModel>
+    <label>Pipeline Test</label>
+    <deploymentStatus>Deployed</deploymentStatus>
+</CustomObject>

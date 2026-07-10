@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Finds Book records whose title or author contains the search text. Exposed as an Agentforce action.</description>
+    <environments>Default</environments>
+    <interviewLabel>Find Books {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Find Books</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Search books by title or author, case-insensitive contains.</description>
+        <name>Get_Books</name>
+        <label>Get Books</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <filterLogic>1 OR 2</filterLogic>
+        <filters>
+            <field>Name</field>
+            <operator>Contains</operator>
+            <value>
+                <elementReference>searchText</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Author__c</field>
+            <operator>Contains</operator>
+            <value>
+                <elementReference>searchText</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Book__c</object>
+        <outputReference>foundBooks</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Author__c</queriedFields>
+        <queriedFields>ISBN__c</queriedFields>
+        <queriedFields>Subject__c</queriedFields>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+    </recordLookups>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Books</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>Text to match against the book title or author name.</description>
+        <name>searchText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Books whose title or author matched the search text.</description>
+        <name>foundBooks</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <objectType>Book__c</objectType>
+    </variables>
+</Flow>
