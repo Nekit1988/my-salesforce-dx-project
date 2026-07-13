@@ -33,6 +33,25 @@ global with sharing class TelegramWebhook {
   global static void handleUpdate() {
     RestContext.response.statusCode = 200;
     try {
+      // Verify the request actually came from Telegram: when a webhook secret is
+      // configured, Telegram echoes it in the X-Telegram-Bot-Api-Secret-Token
+      // header on every call. Reject anything that doesn't match (still 200 so
+      // Telegram doesn't retry, but skip processing).
+      String expectedSecret = Telegram_Settings__c.getOrgDefaults()
+        ?.Webhook_Secret__c;
+      if (String.isNotBlank(expectedSecret)) {
+        String providedSecret = RestContext.request?.headers?.get(
+          'X-Telegram-Bot-Api-Secret-Token'
+        );
+        if (providedSecret != expectedSecret) {
+          System.debug(
+            LoggingLevel.WARN,
+            'TelegramWebhook: rejected request with missing/invalid secret token.'
+          );
+          return;
+        }
+      }
+
       String requestBody = RestContext.request?.requestBody?.toString();
       if (String.isBlank(requestBody)) {
         return;

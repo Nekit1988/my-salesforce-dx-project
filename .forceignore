@@ -20,3 +20,6 @@ force-app/main/default/genAiFunctions/
 **/__tests__/**
 
 node_modules/
+
+# Experience Cloud site guest profile — site-specific org config, not source-controlled
+force-app/main/default/profiles/

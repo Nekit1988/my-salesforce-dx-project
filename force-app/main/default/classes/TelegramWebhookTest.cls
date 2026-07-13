@@ -14,6 +14,61 @@ private class TelegramWebhookTest {
   }
 
   @IsTest
+  static void shouldSkipInsert_WhenSecretConfiguredButHeaderMissingOrWrong() {
+    Telegram_Settings__c settings = Telegram_Settings__c.getOrgDefaults();
+    settings.Webhook_Secret__c = 'expected-secret';
+    upsert settings;
+
+    String updateJson =
+      '{"update_id":1,"message":{"message_id":1,"chat":{"id":123456789,"type":"private"},' +
+      '"text":"Hello bot"}}';
+    RestRequest req = buildRequest(updateJson);
+    req.headers.put('X-Telegram-Bot-Api-Secret-Token', 'wrong-secret');
+    RestContext.request = req;
+    RestContext.response = new RestResponse();
+
+    Test.startTest();
+    TelegramWebhook.handleUpdate();
+    Test.stopTest();
+
+    Assert.areEqual(
+      200,
+      RestContext.response.statusCode,
+      'Should still return HTTP 200 to Telegram even when rejecting'
+    );
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM Telegram_Inbound__c],
+      'No record should be inserted when the secret token does not match'
+    );
+  }
+
+  @IsTest
+  static void shouldInsert_WhenSecretConfiguredAndHeaderMatches() {
+    Telegram_Settings__c settings = Telegram_Settings__c.getOrgDefaults();
+    settings.Webhook_Secret__c = 'expected-secret';
+    upsert settings;
+
+    String updateJson =
+      '{"update_id":1,"message":{"message_id":1,"chat":{"id":123456789,"type":"private"},' +
+      '"text":"Hello bot"}}';
+    RestRequest req = buildRequest(updateJson);
+    req.headers.put('X-Telegram-Bot-Api-Secret-Token', 'expected-secret');
+    RestContext.request = req;
+    RestContext.response = new RestResponse();
+
+    Test.startTest();
+    TelegramWebhook.handleUpdate();
+    Test.stopTest();
+
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM Telegram_Inbound__c],
+      'Record should be inserted when the secret token matches'
+    );
+  }
+
+  @IsTest
   static void shouldInsertInboundRecordAndReturn200_WhenUpdateHasChatAndText() {
     String updateJson =
       '{"update_id":1,"message":{"message_id":1,"chat":{"id":123456789,"type":"private"},' +
