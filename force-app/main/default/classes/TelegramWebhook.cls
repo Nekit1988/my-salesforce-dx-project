@@ -1,8 +1,12 @@
 /**
  * REST endpoint that receives Telegram Bot API webhook updates, extracts the
- *              chat Id and message text, and enqueues a TelegramBotQueueable to forward
- *              the message to the Agentforce agent. Always responds quickly with HTTP 200
- *              (Telegram retries on non-200 responses) and never throws.
+ *              chat Id and message text, and inserts a Telegram_Inbound__c record for
+ *              later asynchronous processing. Runs as the public guest user, which is
+ *              blocked from making authenticated callouts, so this endpoint performs a
+ *              DML insert ONLY -- no callout. A separate processor (TelegramInboundProcessor)
+ *              running as a real/system user picks up New records and calls the
+ *              Agentforce Agent API + Telegram Bot API. Always responds quickly with
+ *              HTTP 200 (Telegram retries on non-200 responses) and never throws.
  *
  * Base URL: /services/apexrest/telegram/
  */
@@ -22,7 +26,8 @@ global with sharing class TelegramWebhook {
   }
 
   /**
-   * Handles an inbound Telegram update payload.
+   * Handles an inbound Telegram update payload by inserting a Telegram_Inbound__c
+   * record for asynchronous processing. Performs no callouts.
    */
   @HttpPost
   global static void handleUpdate() {
@@ -44,11 +49,10 @@ global with sharing class TelegramWebhook {
         return;
       }
 
-      System.enqueueJob(
-        new TelegramBotQueueable(
-          telegramUpdate.message.chat.id,
-          telegramUpdate.message.text
-        )
+      insert new Telegram_Inbound__c(
+        Chat_Id__c = String.valueOf(telegramUpdate.message.chat.id),
+        Message_Text__c = telegramUpdate.message.text,
+        Status__c = 'New'
       );
     } catch (Exception e) {
       System.debug(
